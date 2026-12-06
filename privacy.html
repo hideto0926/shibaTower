@@ -44,14 +44,16 @@
     <a class="home" href="index.html">← SHIBA TOWER</a>
     <div class="brand"><img src="assets/icon.png" alt="SHIBA TOWER" /> SHIBA TOWER</div>
     <h1>プライバシーポリシー</h1>
-    <p class="updated">最終更新日：2026年8月14日</p>
+    <p class="updated">最終更新日：2026年12月6日</p>
 
-    <p>SHIBA TOWER（以下「本アプリ」）は、秋吉秀信（以下「開発者」）が提供する iOS ゲームアプリです。本ポリシーでは、本アプリが取り扱う情報について説明します。本アプリは、ユーザーの写真を外部に送信することは一切ありません。</p>
+    <p>SHIBA TOWER（以下「本アプリ」）は、秋吉秀信（以下「開発者」）が提供する iOS ゲームアプリです。本ポリシーでは、本アプリが取り扱う情報について説明します。本アプリは、ユーザーの写真を外部に送信することは一切ありません。なお、本アプリは無料で提供するために Google の広告（AdMob）を表示します。</p>
 
     <h2>1. 取り扱う情報</h2>
     <ul>
         <li><strong>写真</strong>：ゲームの「駒」を作るためにユーザーが選択、または写真ライブラリからアクセスした画像。被写体（人物・ペット）の検出および切り抜きを含むすべての画像解析は、Apple の Vision フレームワーク等を用いて<strong>ユーザーのデバイス上でのみ実行</strong>されます。写真やそこから得られたデータが、外部サーバーや第三者のサービスへ送信・共有されることは一切ありません。処理済みの切り抜き画像はゲームを速く動かすためにデバイス内にキャッシュされます。</li>
         <li><strong>スコア（Game Center）</strong>：ランキング機能を利用する場合、積んだ「個数」と「高さ」の<strong>スコア数値のみ</strong>を Apple の Game Center に送信します。送信は Game Center にサインインしているときの任意機能です。写真や画像データが Game Center に送信されることはありません。</li>
+        <li><strong>広告に関する情報（Google AdMob）</strong>：広告の表示・効果測定・不正防止のため、Google Mobile Ads SDK がデバイスの識別子（ユーザーが許可した場合のみ広告 ID（IDFA））、おおよその位置（IP アドレスから推定）、広告の表示・タップなどの操作、クラッシュやパフォーマンスの情報を収集することがあります。開発者がこれらの情報を直接受け取ることはありません。</li>
+        <li><strong>紹介枠のデータ</strong>：開発者の他のアプリを紹介するため、開発者のサイト（GitHub Pages、hideto0926.github.io）からアプリの一覧と紹介動画を読み込みます。この通信でユーザーの情報を送ることはありません（通常の Web 閲覧と同様に、IP アドレスなどの接続情報は GitHub のサーバーに届きます）。</li>
         <li><strong>記録・設定</strong>：ベスト記録・プレイ履歴・各種設定（モード、効果音の ON/OFF など）は、<strong>デバイス内にのみ保存</strong>されます。外部には送信されません。</li>
     </ul>
 
@@ -73,17 +75,24 @@
         <li>写真から駒を生成するための切り抜き・判定処理（すべてデバイス上で完結）</li>
         <li>ランキング（個数・高さ）の登録・表示</li>
         <li>ベスト記録・プレイ履歴・設定の保存</li>
+        <li>広告の表示と効果測定（Google AdMob）</li>
+        <li>開発者の他のアプリの紹介</li>
     </ul>
+
+    <h2>4-2. 広告とトラッキングの許可</h2>
+    <p>本アプリは初回起動時などに、広告のための同意画面（Google の User Messaging Platform）と、iOS の「App Tracking Transparency」による許可ダイアログを表示することがあります。許可しない場合でも本アプリのすべての機能を利用でき、広告はパーソナライズされない形で表示されます。許可の状態は iOS の「設定 &gt; プライバシーとセキュリティ &gt; トラッキング」からいつでも変更できます。</p>
 
     <h2>5. 第三者への提供</h2>
     <p>開発者は、法令に基づく場合を除き、ユーザーの個人情報を第三者に提供しません。本アプリは以下の Apple のサービスを利用します。</p>
     <ul>
         <li><strong>Apple Inc.</strong>（App Store、Game Center） — <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener">プライバシーポリシー</a></li>
+        <li><strong>Google LLC</strong>（AdMob：広告配信） — <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">プライバシーポリシー</a> ／ <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">Google のサービスを使用するアプリでの情報の使用</a></li>
+        <li><strong>GitHub, Inc.</strong>（GitHub Pages：紹介枠のデータの配信） — <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">プライバシーポリシー</a></li>
     </ul>
-    <p>Game Center へはランキング用の<strong>スコア数値のみ</strong>が送信されます。写真・画像・顔データが Apple その他の第三者へ送信されることはありません。本アプリは広告 SDK や解析 SDK、外部の AI／クラウド API を使用していません。</p>
+    <p>Game Center へはランキング用の<strong>スコア数値のみ</strong>が送信されます。写真・画像・顔データが Apple その他の第三者へ送信されることはありません。広告のために使用する SDK は Google Mobile Ads SDK のみで、写真・画像・顔データにはアクセスしません。本アプリは解析 SDK や外部の AI／クラウド API を使用していません。</p>
 
     <h2>6. データの保存・セキュリティ</h2>
-    <p>本アプリが処理する写真はデバイス外に送信されません。切り抜き・顔検出を含むすべての画像処理はデバイス上で完結し、写真・顔データが外部に保存・送信されることはありません。Game Center のスコアは Apple のサーバーで安全に管理されます。</p>
+    <p>本アプリが処理する写真はデバイス外に送信されません。切り抜き・顔検出を含むすべての画像処理はデバイス上で完結し、写真・顔データが外部に保存・送信されることはありません。Game Center のスコアは Apple のサーバーで、広告に関する情報は Google のサーバーで、それぞれのポリシーに従って管理されます。</p>
 
     <h2>7. お子様のプライバシー</h2>
     <p>本アプリは 13 歳未満のお子様を対象としていません。13 歳未満の方の個人情報を意図的に収集することはありません。</p>
@@ -93,8 +102,11 @@
 
     <h2>9. お問い合わせ</h2>
     <p>プライバシーに関するご質問は、下記までお問い合わせください。</p>
-    <p><a href="mailto:mytaiwanboys@gmail.com">mytaiwanboys@gmail.com</a><br>
-       <a href="https://profu.link/u/hideto777" target="_blank" rel="noopener">https://profu.link/u/hideto777</a></p>
+    <p><a href="mailto:hideto0926@gmail.com">hideto0926@gmail.com</a><br>
+       <a href="https://hideto0926.github.io/" target="_blank" rel="noopener">https://hideto0926.github.io/</a></p>
+
+    <h2>English summary</h2>
+    <p>SHIBA TOWER never sends your photos anywhere. All subject detection, cutting and face blurring happen on your device. Scores (count and height only) are sent to Apple Game Center when you are signed in. To keep the app free, it shows ads from Google AdMob; the Google Mobile Ads SDK may collect device identifiers (the advertising identifier only if you allow tracking), approximate location from the IP address, ad interactions, and crash and performance data, for ad delivery, measurement and fraud prevention. You can play every feature without allowing tracking, and change it anytime in Settings &gt; Privacy &amp; Security &gt; Tracking. The app also loads a list and videos of the developer's other apps from GitHub Pages; no personal data is sent. The app is not directed at children under 13. Contact: hideto0926@gmail.com</p>
 </div>
 </body>
 </html>

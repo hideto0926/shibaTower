@@ -1,441 +1,797 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>SHIBA TOWER — 写真を積んで、ぐらぐらタワー</title>
-<meta name="description" content="あなたの写真から人物やペットを自動で切り抜いて、落ちものパズルとして積み上げる iPhone ゲーム。かわいい柴犬の駒つき。物理演算でぐらぐら積んで、個数と高さでランキングに挑戦。すべて端末内で処理。" />
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>SHIBA TOWER — しば犬を、積み上げろ。</title>
+<meta name="description" content="落ちてくるしば犬を積み上げる、ぐらぐら物理の落ちものパズル。写真からペットや人物を自動で切り抜いて駒にもできる。ver 2.0 で iPad と iPhone Duo に対応。" />
 <link rel="icon" href="assets/icon.png" />
-<meta property="og:title" content="SHIBA TOWER — 写真を積んで、ぐらぐらタワー" />
-<meta property="og:description" content="写真から自動で切り抜いた駒を積み上げる、かわいい落ちものパズル。柴犬同梱・物理演算・ランキング対応。すべて端末内で処理。" />
-<meta property="og:image" content="assets/og.png" />
+<link rel="apple-touch-icon" href="assets/icon.png" />
+<meta name="theme-color" content="#8FD2F8" />
+<meta property="og:title" content="SHIBA TOWER — しば犬を、積み上げろ。" />
+<meta property="og:description" content="落ちてくるしば犬を積み上げる、ぐらぐら物理の落ちものパズル。ver 2.0 で iPad と iPhone Duo に対応。" />
+<meta property="og:image" content="https://hideto0926.github.io/shibaTower/assets/og_ja.jpg" />
+<meta property="og:url" content="https://hideto0926.github.io/shibaTower/" />
 <meta property="og:type" content="website" />
-<meta name="theme-color" content="#FFF3E0" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="apple-itunes-app" content="app-id=6800798024" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
 <style>
   :root{
-    --bg:#FFF3E0;
-    --bg2:#FFE3C2;
-    --sky:#7FC8F5;
-    --card:rgba(255,255,255,.62);
-    --border:rgba(120,80,40,.14);
-    --text:#3a2a1c;
-    --muted:#8a7360;
-    --orange:#FF9F45;
-    --orange-d:#F5852A;
-    --brown:#B5764A;
-    --green:#79C86B;
-    --pink:#FF9DB4;
-    --grad:linear-gradient(120deg,#FFB352,#FF8A5B,#7FC8F5);
-    --shadow:0 22px 50px rgba(150,95,40,.22);
+    --sky-top:#8FD2F8; --sky-mid:#CBEAFC; --cream:#FFF6E8; --cream-hi:#FBF5EA;
+    --accent:#F5822E; --accent-hi:#FFB05B; --accent-lo:#EA6F17; --accent-tint:#FFF0DE;
+    --grass:#9ED055; --grass-hi:#BEE27C; --grass-lo:#85C13E; --grass-shadow:#54743A;
+    --ink:#4A3A2C; --ink-soft:rgba(74,58,44,.72); --shadow:#608A9E;
+    --display:"Fredoka","Zen Maru Gothic",system-ui,sans-serif;
+    --body:"Zen Maru Gothic",-apple-system,"Hiragino Maru Gothic ProN",system-ui,sans-serif;
+    --radius:28px;
   }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth}
-  body{
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
-    background:var(--bg);color:var(--text);line-height:1.75;-webkit-font-smoothing:antialiased;
-    overflow-x:hidden;
-  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{margin:0;font-family:var(--body);color:var(--ink);background:var(--cream);line-height:1.75;overflow-x:hidden}
+  img,video{display:block;max-width:100%}
   a{color:inherit}
-  .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
-  .lang-en{display:none}
-  body.en .lang-ja{display:none}
-  body.en .lang-en{display:initial}
-  body.en .lang-en.block{display:block}
+  body:not(.en) .lang-en, body.en .lang-ja{display:none !important}
 
-  /* soft playful background blobs */
-  .bg-glow{position:fixed;inset:0;z-index:-2;overflow:hidden;background:
-    radial-gradient(1200px 700px at 80% -10%, #FFE9C7 0%, transparent 60%),
-    radial-gradient(900px 600px at -10% 20%, #DFF3FF 0%, transparent 55%),
-    linear-gradient(180deg,var(--bg),var(--bg2))}
-  .bg-glow::before,.bg-glow::after{content:"";position:absolute;border-radius:50%;filter:blur(90px);opacity:.55}
-  .bg-glow::before{width:460px;height:460px;background:#FFC98A;top:-120px;right:-80px}
-  .bg-glow::after{width:420px;height:420px;background:#A6DBFF;bottom:-160px;left:-120px}
-  /* floating paw prints */
-  .paws{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-  .paw{position:absolute;font-size:26px;opacity:.14;animation:floaty 9s ease-in-out infinite}
-  @keyframes floaty{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-22px) rotate(8deg)}}
-
-  /* header */
-  header{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);background:rgba(255,243,224,.72);border-bottom:1px solid var(--border)}
-  .nav{display:flex;align-items:center;gap:14px;height:64px}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px;letter-spacing:.3px}
-  .brand img{width:36px;height:36px;border-radius:11px;box-shadow:0 6px 16px rgba(245,133,42,.35)}
+  /* ---------- ナビ ---------- */
+  .nav{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;gap:18px;
+    padding:14px max(20px,env(safe-area-inset-right)) 14px max(20px,env(safe-area-inset-left));
+    transition:background .3s, box-shadow .3s, backdrop-filter .3s}
+  .nav.scrolled{background:rgba(255,246,232,.82);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 6px 24px rgba(96,138,158,.16)}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:.02em}
+  .brand img{width:38px;height:38px;border-radius:10px;box-shadow:0 4px 12px rgba(96,138,158,.3)}
   .nav .spacer{flex:1}
-  .nav a.link{color:var(--muted);text-decoration:none;font-size:14px;font-weight:700}
-  .nav a.link:hover{color:var(--text)}
-  .nav a.priv{border:1px solid var(--border);padding:7px 14px;border-radius:999px;color:var(--text);background:#fff9}
-  .nav a.priv:hover{border-color:var(--orange);background:rgba(255,159,69,.14)}
-  .langtoggle{display:flex;border:1px solid var(--border);border-radius:999px;overflow:hidden;background:#fff9}
-  .langtoggle button{background:transparent;color:var(--muted);border:0;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer}
-  .langtoggle button.active{background:var(--grad);color:#fff}
+  .nav .link{text-decoration:none;font-weight:700;font-size:14px;opacity:.82}
+  .nav .link:hover{opacity:1}
+  .langs{display:flex;background:rgba(255,255,255,.75);border-radius:999px;padding:3px;box-shadow:inset 0 0 0 1px rgba(74,58,44,.1)}
+  .langs button{border:0;background:none;font:700 12px var(--display);color:var(--ink);padding:6px 11px;border-radius:999px;cursor:pointer;letter-spacing:.06em}
+  .langs button.active{background:var(--accent);color:#fff}
+  @media (max-width:640px){ .nav .link{display:none} }
 
-  /* hero */
-  .hero{position:relative;padding:56px 0 28px;text-align:center;overflow:hidden}
-  #hero-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.7}
-  .hero .inner{position:relative;z-index:2}
-  /* soft halo so text stays readable over the 3D blocks */
-  .hero h1,.hero p.sub{text-shadow:0 2px 16px rgba(255,247,235,.95),0 0 40px rgba(255,247,235,.9)}
-  .hero .inner::before{content:"";position:absolute;z-index:-1;left:50%;top:44%;transform:translate(-50%,-50%);
-    width:min(760px,92%);height:340px;background:radial-gradient(closest-side,rgba(255,246,232,.86),rgba(255,246,232,0));pointer-events:none}
-  .hero img.appicon{width:112px;height:112px;border-radius:28px;box-shadow:0 20px 46px rgba(245,133,42,.42);margin-bottom:22px;animation:bob 4.5s ease-in-out infinite}
-  @keyframes bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-10px) rotate(1.5deg)}}
-  .hero h1{font-size:clamp(36px,6.4vw,66px);line-height:1.06;font-weight:900;letter-spacing:-.5px}
-  .hero h1 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-  .hero p.sub{color:var(--muted);font-size:clamp(16px,2.4vw,20px);max-width:600px;margin:18px auto 0;font-weight:500}
-  .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:30px}
-  .appstore{display:inline-flex;align-items:center;gap:10px;background:#211a12;color:#fff;text-decoration:none;padding:12px 22px;border-radius:16px;font-weight:800;transition:transform .15s, box-shadow .15s;box-shadow:0 12px 26px rgba(33,26,18,.28)}
-  .appstore:hover{transform:translateY(-3px)}
-  .appstore svg{width:24px;height:24px}
-  .appstore small{display:block;font-size:10px;font-weight:600;opacity:.75;line-height:1}
-  .appstore b{font-size:18px;line-height:1.15}
-  .ghost{display:inline-flex;align-items:center;padding:12px 22px;border-radius:16px;border:1.5px solid var(--border);color:var(--text);text-decoration:none;font-weight:800;background:#fff9;transition:.15s}
-  .ghost:hover{border-color:var(--orange);background:rgba(255,159,69,.14);transform:translateY(-3px)}
-  .note{margin-top:18px;color:var(--muted);font-size:13px;font-weight:600}
+  /* ---------- ヒーロー ---------- */
+  .hero{position:relative;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;
+    background:
+      radial-gradient(70vw 70vw at 92% -8%, rgba(255,244,200,.95), rgba(255,244,200,0) 60%),
+      linear-gradient(180deg,var(--sky-top) 0%,var(--sky-mid) 48%,var(--cream) 100%);
+    overflow:hidden}
+  .hero-copy{position:relative;z-index:2;padding:120px 0 80px max(28px,6vw)}
+  .badge{display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,.85);border-radius:999px;padding:7px 16px 7px 7px;font-weight:700;font-size:13px;box-shadow:0 6px 18px rgba(96,138,158,.18)}
+  .badge b{background:linear-gradient(135deg,var(--accent-hi),var(--accent));color:#fff;border-radius:999px;padding:3px 10px;font-family:var(--display);letter-spacing:.06em}
+  h1{font-family:var(--display);font-weight:700;font-size:clamp(52px,8.2vw,124px);line-height:.98;letter-spacing:-.01em;margin:22px 0 18px;color:var(--ink)}
+  body:not(.en) h1{font-family:"Zen Maru Gothic",var(--display);font-weight:900;font-size:clamp(46px,7vw,104px);line-height:1.08;letter-spacing:-.02em}
+  h1 .pop{display:inline-block;background:linear-gradient(180deg,var(--accent-hi) 10%,var(--accent) 60%,var(--accent-lo));-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 6px 0 rgba(255,255,255,.9)) drop-shadow(0 14px 22px rgba(234,111,23,.28))}
+  h1 .word{display:inline-block;opacity:0;transform:translateY(40px) rotate(-4deg) scale(.92);animation:drop .9s cubic-bezier(.2,1.4,.4,1) forwards}
+  h1 .word:nth-child(2){animation-delay:.12s} h1 .word:nth-child(3){animation-delay:.24s} h1 .word:nth-child(4){animation-delay:.36s}
+  @keyframes drop{to{opacity:1;transform:none}}
+  .lead{font-size:clamp(16px,1.5vw,19px);max-width:30em;color:var(--ink-soft);margin:0 0 30px;font-weight:500}
+  .cta-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+  .appstore{display:inline-flex;align-items:center;gap:12px;text-decoration:none;background:#1d1d1f;color:#fff;border-radius:16px;padding:12px 22px 12px 18px;
+    box-shadow:0 10px 26px rgba(29,29,31,.28);transition:transform .2s cubic-bezier(.3,1.6,.5,1), box-shadow .2s}
+  .appstore:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 16px 34px rgba(29,29,31,.32)}
+  .appstore svg{width:26px;height:26px}
+  .appstore small{display:block;font-size:11px;opacity:.8;line-height:1.2}
+  .appstore strong{display:block;font-family:var(--display);font-size:20px;line-height:1.15;letter-spacing:.01em}
+  .ghost{text-decoration:none;font-weight:700;padding:12px 18px;border-radius:14px;background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 1.5px rgba(74,58,44,.14)}
+  .ghost:hover{background:#fff}
+  .specs{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+  .specs span{font-size:12.5px;font-weight:700;background:rgba(255,255,255,.55);border-radius:999px;padding:5px 12px;color:var(--ink-soft)}
 
-  /* screenshot gallery */
-  .gallery{margin:40px 0 8px;position:relative;z-index:2}
-  .rail{display:flex;gap:18px;overflow-x:auto;padding:14px 22px 26px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
-  .rail::-webkit-scrollbar{height:8px}
-  .rail::-webkit-scrollbar-thumb{background:rgba(180,120,70,.3);border-radius:99px}
-  .rail .shot{flex:0 0 auto;width:248px;scroll-snap-align:center}
-  .rail .shot img{width:100%;display:block;border-radius:26px;border:3px solid #fff;box-shadow:var(--shadow)}
-  @media(min-width:900px){.rail{justify-content:center;flex-wrap:wrap;overflow:visible}}
+  .stage{position:relative;height:100svh;min-height:620px;cursor:pointer;touch-action:pan-y}
+  #tower{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%);mask-image:linear-gradient(90deg,transparent,#000 14%)}
+  @media (max-width:900px){#tower{-webkit-mask-image:linear-gradient(180deg,transparent,#000 12%);mask-image:linear-gradient(180deg,transparent,#000 12%)}}
+  .stage-fallback{position:absolute;inset:auto 0 12% 0;margin:auto;width:70%;display:none}
+  .no-webgl .stage-fallback{display:block}
+  .hud{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;z-index:3;pointer-events:none;white-space:nowrap}
+  .hud .chip{background:rgba(255,255,255,.88);border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px;box-shadow:0 8px 22px rgba(96,138,158,.22);display:flex;gap:8px;align-items:center}
+  .hud .chip .num{font-family:var(--display);font-size:20px;color:var(--accent);min-width:1.4em;text-align:right;font-variant-numeric:tabular-nums}
+  .hud .hint{background:var(--ink);color:#fff;animation:nudge 2.4s ease-in-out infinite}
+  .hud .hint svg{width:16px;height:16px}
+  .hud.crash .hint{background:var(--accent)}
+  @keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 
-  /* feature cards */
-  section.features{padding:34px 0 8px}
-  .section-head{text-align:center;max-width:680px;margin:0 auto 8px}
-  .section-head h2{font-size:clamp(26px,4vw,40px);font-weight:900;letter-spacing:-.3px}
-  .section-head h2 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-  .section-head p{color:var(--muted);margin-top:10px;font-weight:500}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin:36px 0}
-  .gcard{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:26px;box-shadow:0 12px 30px rgba(150,95,40,.10);transition:transform .18s, box-shadow .18s}
-  .gcard:hover{transform:translateY(-6px) rotate(-.6deg);box-shadow:0 20px 40px rgba(150,95,40,.18)}
-  .gcard .ic{font-size:34px;margin-bottom:12px;display:inline-block}
-  .gcard h3{font-size:18px;margin-bottom:6px;font-weight:900}
-  .gcard p{color:var(--muted);font-size:14px;font-weight:500}
-
-  /* alternating feature rows */
-  .row{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center;margin:64px 0}
-  .row.rev .txt{order:2}
-  .row .shot{display:flex;justify-content:center}
-  .row .shot img{width:100%;max-width:300px;border-radius:30px;border:4px solid #fff;box-shadow:var(--shadow);transform:rotate(-2.5deg);transition:transform .25s}
-  .row.rev .shot img{transform:rotate(2.5deg)}
-  .row .shot img:hover{transform:rotate(0)}
-  .tag{display:inline-block;font-size:12px;font-weight:900;letter-spacing:.5px;background:rgba(255,159,69,.18);color:var(--orange-d);padding:6px 13px;border-radius:999px;margin-bottom:14px}
-  .row h2{font-size:clamp(24px,3.4vw,34px);line-height:1.24;font-weight:900;margin-bottom:12px}
-  .row p{color:var(--muted);font-size:16px;font-weight:500}
-  .row ul{list-style:none;margin-top:16px;display:flex;flex-direction:column;gap:10px}
-  .row li{display:flex;gap:10px;color:var(--text);font-size:15px;font-weight:600}
-  .row li::before{content:"🐾";flex:0 0 auto;font-size:15px}
-  @media(max-width:760px){
-    .row{grid-template-columns:1fr;gap:22px;margin:48px 0}
-    .row.rev .txt{order:0}
-    .nav a.link{display:none}
+  @media (max-width:900px){
+    .hero{grid-template-columns:1fr;min-height:auto}
+    .hero-copy{padding:110px 24px 0;text-align:center}
+    .lead{margin-left:auto;margin-right:auto}
+    .cta-row,.specs{justify-content:center}
+    .stage{height:78svh;min-height:520px;margin-top:-10px}
   }
 
-  /* final cta */
-  .final{text-align:center;padding:66px 0;margin-top:24px}
-  .final .box{background:var(--card);border:1px solid var(--border);border-radius:32px;padding:48px 26px;box-shadow:0 20px 50px rgba(150,95,40,.14)}
-  .final h2{font-size:clamp(26px,4vw,40px);font-weight:900;margin-bottom:10px}
-  .final p{color:var(--muted);margin-bottom:26px;font-weight:500}
+  /* ---------- マーキー ---------- */
+  .marquee{position:relative;background:var(--grass);padding:22px 0 18px;overflow:hidden;
+    box-shadow:inset 0 10px 0 var(--grass-hi), inset 0 -6px 0 var(--grass-lo)}
+  .marquee .track{display:flex;gap:34px;width:max-content;animation:slide 42s linear infinite;align-items:flex-end}
+  .marquee img{height:92px;width:auto;filter:drop-shadow(0 6px 6px rgba(84,116,58,.35));transform:rotate(var(--r,0deg))}
+  .marquee img:nth-child(odd){--r:-5deg} .marquee img:nth-child(3n){--r:6deg}
+  @keyframes slide{to{transform:translateX(-50%)}}
 
-  footer{border-top:1px solid var(--border);padding:32px 0;color:var(--muted);font-size:13px;margin-top:20px}
-  .foot{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
-  .foot .brand{font-size:15px}
-  footer a{color:var(--muted);text-decoration:none;font-weight:700}
-  footer a:hover{color:var(--text)}
-  .foot .spacer{flex:1}
+  /* ---------- セクション共通 ---------- */
+  section{position:relative}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+  .eyebrow{font-family:var(--display);font-weight:700;letter-spacing:.2em;font-size:13px;color:var(--accent);text-transform:uppercase}
+  h2{font-family:var(--display);font-weight:700;font-size:clamp(32px,4.6vw,58px);line-height:1.15;margin:10px 0 18px;letter-spacing:-.01em}
+  body:not(.en) h2{font-family:"Zen Maru Gothic",var(--display);font-weight:900}
+  .sub{color:var(--ink-soft);font-size:17px;max-width:38em;margin:0}
+  .reveal{opacity:0;transform:translateY(36px);transition:opacity .8s ease, transform .9s cubic-bezier(.2,1,.3,1)}
+  .reveal.in{opacity:1;transform:none}
+
+  /* ---------- スクリーンショット ---------- */
+  .shots{padding:120px 0 90px;background:linear-gradient(180deg,var(--cream),var(--cream-hi))}
+  .rail{display:flex;gap:26px;overflow-x:auto;scroll-snap-type:x mandatory;padding:46px max(24px,calc((100vw - 1180px)/2 + 24px)) 40px;scrollbar-width:none;perspective:1400px}
+  .rail::-webkit-scrollbar{display:none}
+  .shot{flex:0 0 auto;width:clamp(220px,24vw,290px);scroll-snap-align:center;border-radius:30px;overflow:hidden;background:#fff;
+    box-shadow:0 26px 50px -18px rgba(96,138,158,.5), 0 0 0 6px #fff;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,1,.3,1)}
+  .shot img{width:100%;height:auto}
+  .rail-ctl{display:flex;gap:10px;justify-content:center}
+  .rail-ctl button{width:48px;height:48px;border-radius:50%;border:0;background:#fff;box-shadow:0 8px 20px rgba(96,138,158,.22);cursor:pointer;font-size:20px;color:var(--ink)}
+  .rail-ctl button:hover{background:var(--accent);color:#fff}
+
+  /* ---------- シネマ（ヘッダー動画） ---------- */
+  .cinema{padding:40px 0 110px;background:var(--cream-hi)}
+  .cinema .frame{border-radius:var(--radius);overflow:hidden;aspect-ratio:3840/1646;box-shadow:0 40px 80px -30px rgba(96,138,158,.55);background:var(--sky-mid)}
+  .cinema video{width:100%;height:100%;object-fit:cover}
+
+  /* ---------- 特長 ---------- */
+  .features{padding:110px 0;background:
+    radial-gradient(60vw 40vw at 0% 0%, rgba(190,226,124,.35), transparent 70%),
+    radial-gradient(50vw 40vw at 100% 100%, rgba(255,176,91,.22), transparent 70%), var(--cream)}
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:48px}
+  @media (max-width:960px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:620px){.grid{grid-template-columns:1fr}}
+  .card{background:#fff;border-radius:var(--radius);padding:28px 26px 26px;box-shadow:0 18px 40px -20px rgba(96,138,158,.45);position:relative;overflow:hidden;
+    transition:transform .35s cubic-bezier(.3,1.5,.5,1), box-shadow .35s}
+  .card:hover{transform:translateY(-6px) rotate(-.6deg);box-shadow:0 28px 50px -20px rgba(96,138,158,.55)}
+  .card .ic{width:54px;height:54px;border-radius:17px;display:grid;place-items:center;background:var(--accent-tint);margin-bottom:16px}
+  .card .ic svg{width:28px;height:28px;stroke:var(--accent);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .card:nth-child(3n+2) .ic{background:#EEF7DD} .card:nth-child(3n+2) .ic svg{stroke:var(--grass-lo)}
+  .card:nth-child(3n) .ic{background:#E3F3FD} .card:nth-child(3n) .ic svg{stroke:#3E9BD2}
+  .card h3{margin:0 0 8px;font-size:20px;font-weight:900;line-height:1.4}
+  .card p{margin:0;color:var(--ink-soft);font-size:15px}
+
+  /* ---------- 大きな画面 ---------- */
+  .big{padding:120px 0;background:linear-gradient(180deg,var(--sky-mid),var(--sky-top));overflow:hidden}
+  .big .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:40px;align-items:center}
+  .devices{position:relative;height:clamp(420px,46vw,600px)}
+  .device{position:absolute;border-radius:26px;overflow:hidden;box-shadow:0 40px 70px -26px rgba(39,82,110,.6), 0 0 0 8px #fff;background:#fff}
+  .device.ipad{width:62%;left:0;top:0;transform:rotate(-5deg)}
+  .device.duo{width:56%;right:0;bottom:0;transform:rotate(6deg)}
+  .device span{position:absolute;top:12px;left:12px;background:rgba(29,29,31,.78);color:#fff;font:700 12px var(--display);letter-spacing:.08em;padding:4px 10px;border-radius:999px}
+  @media (max-width:900px){.big .wrap{grid-template-columns:1fr}.devices{height:clamp(380px,100vw,620px)}}
+
+  /* ---------- 新機能 ---------- */
+  .news{padding:110px 0;background:var(--cream)}
+  .news ol{list-style:none;padding:0;margin:40px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px;counter-reset:n}
+  @media (max-width:760px){.news ol{grid-template-columns:1fr}}
+  .news li{counter-increment:n;display:flex;gap:16px;align-items:flex-start;background:#fff;border-radius:20px;padding:18px 20px;box-shadow:0 10px 26px -16px rgba(96,138,158,.45);font-weight:500}
+  .news li::before{content:counter(n,decimal-leading-zero);font-family:var(--display);font-weight:700;color:#fff;background:linear-gradient(135deg,var(--accent-hi),var(--accent));border-radius:12px;min-width:40px;height:40px;display:grid;place-items:center;font-size:15px}
+
+  /* ---------- CTA ---------- */
+  .final{padding:130px 0 120px;text-align:center;background:
+    radial-gradient(60vw 30vw at 50% 110%, var(--grass) 0 48%, transparent 48.3%),
+    linear-gradient(180deg,var(--cream),var(--sky-mid));overflow:hidden}
+  .final .stack{display:flex;flex-direction:column;align-items:center;margin:30px auto 0;filter:drop-shadow(0 16px 18px rgba(84,116,58,.3))}
+  .final .stack img{margin-top:-22px;animation:bob 3.2s ease-in-out infinite}
+  .final .stack img:nth-child(1){width:96px;animation-delay:-.6s}
+  .final .stack img:nth-child(2){width:128px;animation-delay:-.3s}
+  .final .stack img:nth-child(3){width:168px}
+  @keyframes bob{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+  .final .cta-row{justify-content:center;margin-top:34px}
+
+  footer{background:var(--grass-lo);color:#fff;padding:34px 24px 40px;text-align:center;font-size:14px}
+  footer nav{display:flex;gap:22px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+  footer a{text-decoration:none;font-weight:700}
+  footer a:hover{text-decoration:underline}
+  footer small{opacity:.85}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important}
+    h1 .word{opacity:1;transform:none}
+    .reveal{opacity:1;transform:none}
+  }
 </style>
 </head>
 <body>
-<div class="bg-glow"></div>
-<div class="paws" id="paws"></div>
 
-<header>
-  <div class="wrap nav">
-    <div class="brand"><img src="assets/icon.png" alt="SHIBA TOWER" /> SHIBA TOWER</div>
-    <div class="spacer"></div>
-    <a class="link" href="#features"><span class="lang-ja">特長</span><span class="lang-en">Features</span></a>
-    <a class="link priv" href="privacy.html"><span class="lang-ja">プライバシー</span><span class="lang-en">Privacy</span></a>
-    <div class="langtoggle">
-      <button id="btn-ja" onclick="setLang('ja')">日本語</button>
-      <button id="btn-en" onclick="setLang('en')">EN</button>
-    </div>
+<header class="nav" id="nav">
+  <a class="brand" href="#top"><img src="assets/icon.png" alt="" />SHIBA TOWER</a>
+  <span class="spacer"></span>
+  <a class="link" href="#shots"><span class="lang-ja">スクリーンショット</span><span class="lang-en">Screenshots</span></a>
+  <a class="link" href="#features"><span class="lang-ja">特長</span><span class="lang-en">Features</span></a>
+  <a class="link" href="#new"><span class="lang-ja">2.0 の新機能</span><span class="lang-en">What's new</span></a>
+  <div class="langs" role="group" aria-label="Language">
+    <button id="btn-ja" type="button" onclick="setLang('ja')">JA</button>
+    <button id="btn-en" type="button" onclick="setLang('en')">EN</button>
   </div>
 </header>
 
-<!-- HERO -->
-<section class="hero">
-  <canvas id="hero-canvas"></canvas>
-  <div class="wrap inner">
-    <img class="appicon" src="assets/icon.png" alt="SHIBA TOWER icon" />
-    <h1>
-      <span class="lang-ja">写真を積んで、<br><span class="grad">ぐらぐらタワー</span>。</span>
-      <span class="lang-en">Stack your photos<br>into a <span class="grad">wobbly tower</span>.</span>
-    </h1>
-    <p class="sub">
-      <span class="lang-ja">カメラロールの人物やペットを自動で切り抜いて、落ちてくる駒に。輪郭でカクッと噛み合う物理演算で、どこまで高く積めるかに挑戦。かわいい柴犬の駒つきだから、写真がなくてもすぐ遊べます。</span>
-      <span class="lang-en">SHIBA TOWER auto-cuts the people and pets from your camera roll and turns them into falling blocks. Stack them with real physics and see how high you can go. Adorable shiba blocks are included, so you can play right away.</span>
-    </p>
-    <div class="cta">
-      <!-- TODO: App Store 公開後、実URLに差し替え -->
-      <a class="appstore" href="#" rel="noopener">
-        <svg viewBox="0 0 384 512" fill="currentColor"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zM255.4 92.1c30.5-36.2 27.7-69.2 26.8-81.1-26.9 1.6-58 18.4-75.7 39.1-19.5 22.2-31 49.6-28.5 81 29.1 2.2 55.6-12.8 77.4-39z"/></svg>
-        <span><small class="lang-ja">近日公開</small><small class="lang-en">Coming soon</small><b>App Store</b></span>
-      </a>
-      <a class="ghost" href="#features"><span class="lang-ja">遊び方を見る ↓</span><span class="lang-en">See how it works ↓</span></a>
+<main id="top">
+  <!-- ヒーロー：右は Three.js のしば犬タワー -->
+  <section class="hero">
+    <div class="hero-copy">
+      <span class="badge"><b>NEW 2.0</b><span class="lang-ja">iPad と iPhone Duo に対応</span><span class="lang-en">Now on iPad &amp; iPhone Duo</span></span>
+      <h1 class="lang-ja"><span class="word">しば犬を、</span><br><span class="word pop">積み上げろ。</span></h1>
+      <h1 class="lang-en"><span class="word">Stack</span><br><span class="word">the</span> <span class="word pop">Shibas.</span></h1>
+      <p class="lead">
+        <span class="lang-ja">形がバラバラのしば犬を、回して、ずらして、そっと置く。ぐらぐら物理の落ちものパズル。崩れるまでに、どこまで高く積めるか。</span>
+        <span class="lang-en">Every Shiba has a different shape. Rotate, slide, and drop gently in this wobbly physics drop puzzle. How high can you stack before it all comes down?</span>
+      </p>
+      <div class="cta-row">
+        <a class="appstore" data-store href="https://apps.apple.com/jp/app/shiba-tower/id6800798024" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.6c-.02-2.27 1.86-3.36 1.94-3.41-1.06-1.55-2.7-1.76-3.28-1.78-1.4-.14-2.73.82-3.44.82-.71 0-1.8-.8-2.96-.78-1.52.02-2.93.89-3.71 2.25-1.58 2.75-.4 6.82 1.14 9.05.75 1.09 1.65 2.32 2.82 2.27 1.13-.05 1.56-.73 2.93-.73 1.37 0 1.75.73 2.95.71 1.22-.02 1.99-1.11 2.74-2.2.86-1.27 1.22-2.49 1.24-2.56-.03-.01-2.37-.91-2.39-3.61zM14.1 5.92c.62-.76 1.05-1.81.93-2.86-.9.04-2 .6-2.64 1.36-.58.67-1.09 1.74-.95 2.77 1 .08 2.03-.51 2.66-1.27z"/></svg>
+          <span><small class="lang-ja">App Store から</small><small class="lang-en">Download on the</small><strong class="lang-ja">ダウンロード</strong><strong class="lang-en">App Store</strong></span>
+        </a>
+        <a class="ghost" href="#shots"><span class="lang-ja">画面を見る ↓</span><span class="lang-en">See it in action ↓</span></a>
+      </div>
+      <div class="specs">
+        <span class="lang-ja">無料</span><span class="lang-en">Free</span>
+        <span>iPhone · iPad · iPhone Duo</span>
+        <span>Game Center</span>
+        <span class="lang-ja">写真は端末の中だけで処理</span><span class="lang-en">Photos stay on device</span>
+      </div>
     </div>
-    <p class="note">
-      <span class="lang-ja">無料で遊べます · すべて端末内で処理 · 写真が外部に送られることはありません</span>
-      <span class="lang-en">Free to play · Runs entirely on-device · Your photos never leave your phone</span>
-    </p>
-  </div>
-</section>
 
-<!-- SCREENSHOT GALLERY -->
-<section class="gallery">
-    <div class="rail">
-      <div class="shot"><img src="assets/shot-01.png" alt="SHIBA TOWER gameplay" loading="lazy" /></div>
-      <div class="shot"><img src="assets/shot-02.png" alt="Your photos become blocks" loading="lazy" /></div>
-      <div class="shot"><img src="assets/shot-03.png" alt="Physics stacking" loading="lazy" /></div>
-      <div class="shot"><img src="assets/shot-04.png" alt="Ranking" loading="lazy" /></div>
-      <div class="shot"><img src="assets/shot-05.png" alt="Face blur privacy" loading="lazy" /></div>
-      <div class="shot"><img src="assets/shot-06.png" alt="Shiba blocks included" loading="lazy" /></div>
+    <div class="stage" id="stage" aria-label="3D のしば犬タワー。タップでしば犬を落とせます">
+      <canvas id="tower"></canvas>
+      <img class="stage-fallback" src="assets/pix/00.png" alt="" />
+      <div class="hud" id="hud">
+        <span class="chip"><span class="num" id="count">0</span><span class="lang-ja">匹</span><span class="lang-en">Shibas</span></span>
+        <span class="chip hint" id="hint">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v13M6 11l6 6 6-6"/></svg>
+          <span class="lang-ja" id="hint-ja">タップで落とす</span><span class="lang-en" id="hint-en">Tap to drop</span>
+        </span>
+      </div>
     </div>
-</section>
+  </section>
 
-<!-- FEATURE CARDS -->
-<section class="features wrap" id="features">
-  <div class="section-head">
-    <h2><span class="lang-ja">積むほど、<span class="grad">かわいい</span>。</span><span class="lang-en">The more you stack, the <span class="grad">cuter</span> it gets.</span></h2>
-    <p><span class="lang-ja">思い出の写真が、ぐらぐら揺れる積み木に変わります。</span><span class="lang-en">Your favorite photos turn into wobbly little building blocks.</span></p>
-  </div>
-  <div class="grid">
-    <div class="gcard"><div class="ic">🐕</div>
-      <h3><span class="lang-ja">写真が駒になる</span><span class="lang-en">Photos become blocks</span></h3>
-      <p><span class="lang-ja">人物やペットを自動で切り抜いて、そのまま積める駒に。</span><span class="lang-en">People and pets are auto-cut and turned into stackable blocks.</span></p>
-    </div>
-    <div class="gcard"><div class="ic">🧱</div>
-      <h3><span class="lang-ja">リアル物理演算</span><span class="lang-en">Real physics</span></h3>
-      <p><span class="lang-ja">輪郭どおりにカクッと噛み合う。積み方しだいでぐらぐら。</span><span class="lang-en">Blocks mesh along their real outlines — every stack wobbles differently.</span></p>
-    </div>
-    <div class="gcard"><div class="ic">🏆</div>
-      <h3><span class="lang-ja">記録に挑戦</span><span class="lang-en">Beat your record</span></h3>
-      <p><span class="lang-ja">積んだ個数と高さで Game Center ランキングに挑戦。</span><span class="lang-en">Compete on the Game Center leaderboards for count and height.</span></p>
-    </div>
-    <div class="gcard"><div class="ic">🙈</div>
-      <h3><span class="lang-ja">顔ぼかしで安心</span><span class="lang-en">Face blur, built in</span></h3>
-      <p><span class="lang-ja">シェアするときは顔を自動でぼかしてから共有できます。</span><span class="lang-en">Share your tower with faces automatically blurred.</span></p>
-    </div>
-    <div class="gcard"><div class="ic">🐾</div>
-      <h3><span class="lang-ja">柴犬同梱</span><span class="lang-en">Shiba included</span></h3>
-      <p><span class="lang-ja">最初からかわいい柴犬の駒入り。写真がなくてもすぐ遊べる。</span><span class="lang-en">Comes with cute shiba blocks — play instantly, no photos needed.</span></p>
-    </div>
-    <div class="gcard"><div class="ic">🔒</div>
-      <h3><span class="lang-ja">すべて端末内</span><span class="lang-en">100% on-device</span></h3>
-      <p><span class="lang-ja">切り抜きも判定も端末内で完結。写真は外部に出ません。</span><span class="lang-en">Cutout and detection run on your phone. Nothing is uploaded.</span></p>
-    </div>
-  </div>
-</section>
+  <!-- しば犬のマーキー（中身は JS で並べる） -->
+  <div class="marquee" aria-hidden="true"><div class="track" id="marquee"></div></div>
 
-<!-- FEATURE ROWS -->
-<section class="features wrap">
-  <div class="row">
-    <div class="txt">
-      <span class="tag"><span class="lang-ja">あなたの写真が主役</span><span class="lang-en">Your photos star</span></span>
-      <h2><span class="lang-ja">思い出が、積み木になる。</span><span class="lang-en">Memories become building blocks.</span></h2>
-      <p><span class="lang-ja">カメラロールから写真を選ぶだけ。人物やペットをアプリが自動で切り抜いて、落ちてくる駒にします。同じ写真は繰り返さないから、積むほど自分だけのタワーに。</span>
-         <span class="lang-en">Just pick from your camera roll. The app cuts out people and pets and drops them in as blocks. It avoids repeats, so every tower is uniquely yours.</span></p>
-      <ul>
-        <li><span class="lang-ja">人物・ペットを自動で切り抜き</span><span class="lang-en">Auto-cuts people & pets</span></li>
-        <li><span class="lang-ja">アルバム全体からでも、選んだ写真からでも</span><span class="lang-en">Use your whole library or a chosen album</span></li>
-        <li><span class="lang-ja">一度読み込んだ写真はキャッシュしてサクサク</span><span class="lang-en">Cached after first load for smooth play</span></li>
-      </ul>
+  <!-- スクリーンショット -->
+  <section class="shots" id="shots">
+    <div class="wrap reveal">
+      <div class="eyebrow">Screenshots</div>
+      <h2><span class="lang-ja">積むほど、ぐらぐら。</span><span class="lang-en">The higher, the wobblier.</span></h2>
+      <p class="sub"><span class="lang-ja">起動するとしば犬が落ちてきて、そのまま遊びはじめられます。</span><span class="lang-en">Shibas drop in the moment you launch. Jump straight into play.</span></p>
     </div>
-    <div class="shot"><img src="assets/shot-02.png" alt="Your photos become blocks" loading="lazy" /></div>
-  </div>
+    <div class="rail" id="rail"></div>
+    <div class="rail-ctl">
+      <button type="button" data-dir="-1" aria-label="前へ">←</button>
+      <button type="button" data-dir="1" aria-label="次へ">→</button>
+    </div>
+  </section>
 
-  <div class="row rev">
-    <div class="txt">
-      <span class="tag"><span class="lang-ja">ぐらぐら物理</span><span class="lang-en">Wobbly physics</span></span>
-      <h2><span class="lang-ja">輪郭でカクッと噛み合う。</span><span class="lang-en">They mesh along real outlines.</span></h2>
-      <p><span class="lang-ja">当たり判定は画像の輪郭をそのままトレース。だから駒どうしが本物みたいに噛み合って、積み方しだいでタワーは高くも、危うくも。左右に動かして、くるっと回して、ベストな角度でそっと重ねましょう。</span>
-         <span class="lang-en">Collisions trace each image's real silhouette, so blocks interlock like the real thing. Slide, rotate, and gently place each one — how you stack decides how tall (and how risky) it gets.</span></p>
-      <ul>
-        <li><span class="lang-ja">アルファ輪郭でリアルに噛み合う</span><span class="lang-en">Alpha-outline collision</span></li>
-        <li><span class="lang-ja">片手で遊べるシンプル操作</span><span class="lang-en">One-handed, simple controls</span></li>
-        <li><span class="lang-ja">崩れた瞬間のタワーを写真に保存</span><span class="lang-en">Save the moment it topples as an image</span></li>
-      </ul>
+  <!-- ヘッダー動画 -->
+  <section class="cinema" aria-hidden="true">
+    <div class="wrap reveal">
+      <div class="frame">
+        <video class="lang-ja" src="assets/header_ja.mp4" poster="assets/og_ja.jpg" muted loop playsinline preload="none"></video>
+        <video class="lang-en" src="assets/header_en.mp4" poster="assets/og_en.jpg" muted loop playsinline preload="none"></video>
+      </div>
     </div>
-    <div class="shot"><img src="assets/shot-03.png" alt="Physics stacking" loading="lazy" /></div>
-  </div>
-</section>
+  </section>
 
-<!-- FINAL CTA -->
-<section class="final wrap">
-  <div class="box">
-    <h2><span class="lang-ja">さあ、あなたのタワーを積み上げよう🐕</span><span class="lang-en">Start building your tower 🐕</span></h2>
-    <p><span class="lang-ja">写真がなくても、かわいい柴犬ですぐに遊べます。</span><span class="lang-en">No photos? Play instantly with the cute shiba blocks.</span></p>
-    <div class="cta">
-      <a class="appstore" href="#" rel="noopener">
-        <svg viewBox="0 0 384 512" fill="currentColor"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zM255.4 92.1c30.5-36.2 27.7-69.2 26.8-81.1-26.9 1.6-58 18.4-75.7 39.1-19.5 22.2-31 49.6-28.5 81 29.1 2.2 55.6-12.8 77.4-39z"/></svg>
-        <span><small class="lang-ja">近日公開</small><small class="lang-en">Coming soon</small><b>App Store</b></span>
-      </a>
+  <!-- 特長 -->
+  <section class="features" id="features">
+    <div class="wrap">
+      <div class="reveal">
+        <div class="eyebrow">Features</div>
+        <h2><span class="lang-ja">かんたん操作で、奥が深い。</span><span class="lang-en">Easy to play. Hard to master.</span></h2>
+      </div>
+      <div class="grid">
+        <article class="card reveal">
+          <div class="ic"><svg viewBox="0 0 24 24"><circle cx="7" cy="8" r="2"/><circle cx="17" cy="8" r="2"/><circle cx="4.5" cy="13" r="1.8"/><circle cx="19.5" cy="13" r="1.8"/><path d="M12 12c-3 0-5 3.5-5 5.5S9 20 12 20s5-.5 5-2.5S15 12 12 12z"/></svg></div>
+          <h3><span class="lang-ja">しば犬モード</span><span class="lang-en">Shiba Mode</span></h3>
+          <p><span class="lang-ja">たくさんのしば犬の切り抜きが入っているので、写真がなくてもすぐ遊べます。ときどき落ちてくる長い棒は、橋渡しで一気に高くするチャンス。</span><span class="lang-en">Lots of built-in Shiba cutouts, so you can play right away. Bridge the occasional long stick for a big height boost.</span></p>
+        </article>
+        <article class="card reveal">
+          <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 15l-5-5-8 9"/></svg></div>
+          <h3><span class="lang-ja">自分のライブラリモード</span><span class="lang-en">Library Mode</span></h3>
+          <p><span class="lang-ja">写真ライブラリからペットや人物を自動で切り抜いて、駒にします。うちの子も、家族も、友達も積み木に。</span><span class="lang-en">Pets and people are cut out of your photo library automatically. Your dog, family and friends become blocks.</span></p>
+        </article>
+        <article class="card reveal">
+          <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+          <h3><span class="lang-ja">写真は端末の中だけ</span><span class="lang-en">Photos stay on device</span></h3>
+          <p><span class="lang-ja">写真の判定と切り抜きは、すべて端末の中で行います。写真が外に送られることはありません。</span><span class="lang-en">All detection and cutting happens on your device. Your photos never leave it.</span></p>
+        </article>
+        <article class="card reveal">
+          <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 4v4h-4"/><path d="M20 12a8 8 0 0 1-14 5.3M4 20v-4h4"/></svg></div>
+          <h3><span class="lang-ja">片手でかんたん操作</span><span class="lang-en">One-hand controls</span></h3>
+          <p><span class="lang-ja">左上で左回転、右上で右回転。下の帯をなぞって位置を決めて、いちばん下の列を押せば速く落ちます。</span><span class="lang-en">Upper left and right rotate. Slide along the bottom band to move, and press the very bottom row to drop fast.</span></p>
+        </article>
+        <article class="card reveal">
+          <div class="ic"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></div>
+          <h3><span class="lang-ja">世界ランキング</span><span class="lang-en">World rankings</span></h3>
+          <p><span class="lang-ja">積んだ個数と高さの2つで Game Center のランキングに挑戦。自己ベストを更新すると、結果画面に王冠が乗ります。</span><span class="lang-en">Compete on Game Center for count and height. Beat your best and a crown lands on the results screen.</span></p>
+        </article>
+        <article class="card reveal">
+          <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+          <h3><span class="lang-ja">崩れた瞬間も記念に</span><span class="lang-en">Keep the collapse</span></h3>
+          <p><span class="lang-ja">タワーが崩れた瞬間の全体を、写真としてアルバムに保存できます。</span><span class="lang-en">Save a picture of your whole tower at the moment it fell.</span></p>
+        </article>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
+
+  <!-- 大きな画面 -->
+  <section class="big">
+    <div class="wrap">
+      <div class="reveal">
+        <div class="eyebrow">iPad · iPhone Duo</div>
+        <h2><span class="lang-ja">大きな画面でも、<br>同じ条件で勝負。</span><span class="lang-en">Bigger screens.<br>Same fair game.</span></h2>
+        <p class="sub"><span class="lang-ja">iPad と、開くと大きくなる iPhone Duo に対応しました。メニューは2列になって見やすく、遊びの世界の広さは iPhone と同じなので、どの端末でも同じ条件で記録を競えます。</span><span class="lang-en">Now made for iPad and the unfolding iPhone Duo. Menus spread into two columns, while the play area matches iPhone, so every device competes under the same conditions.</span></p>
+      </div>
+      <div class="devices reveal">
+        <div class="device ipad"><span>iPad</span>
+          <img class="lang-ja" src="assets/shots/ipad_ja_03.jpg" alt="iPad でのプレイ画面" loading="lazy" />
+          <img class="lang-en" src="assets/shots/ipad_en_03.jpg" alt="Gameplay on iPad" loading="lazy" /></div>
+        <div class="device duo"><span>iPhone Duo</span>
+          <img class="lang-ja" src="assets/shots/duo_ja_01.jpg" alt="iPhone Duo の画面" loading="lazy" />
+          <img class="lang-en" src="assets/shots/duo_en_01.jpg" alt="iPhone Duo screen" loading="lazy" /></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2.0 の新機能 -->
+  <section class="news" id="new">
+    <div class="wrap">
+      <div class="reveal">
+        <div class="eyebrow">What's new in 2.0</div>
+        <h2><span class="lang-ja">2.0 で、もっとかわいく。</span><span class="lang-en">Cuter than ever in 2.0.</span></h2>
+      </div>
+      <ol class="reveal">
+        <li><span class="lang-ja">iPad と iPhone Duo に対応。大きな画面ではメニューが2列に</span><span class="lang-en">Supports iPad and iPhone Duo, with two-column menus on large screens</span></li>
+        <li><span class="lang-ja">結果画面を一新。自己ベストのときは王冠が乗ります</span><span class="lang-en">A brand new results screen. A crown appears when you beat your best</span></li>
+        <li><span class="lang-ja">長い棒のしば犬を大きくし、ほかの駒がすり抜けないように</span><span class="lang-en">Shibas on long sticks are bigger, and pieces no longer pass through them</span></li>
+        <li><span class="lang-ja">画面のいちばん下の列を押すと、いつでも速く落とせる</span><span class="lang-en">Press the very bottom row to drop fast at any time</span></li>
+        <li><span class="lang-ja">操作説明の閉じるボタンを、いつも見える位置に</span><span class="lang-en">The close button in the controls guide is always visible</span></li>
+        <li><span class="lang-ja">TOP 画面のしば犬が大きくなって、芝生の上に</span><span class="lang-en">Bigger Shibas standing on the grass on the top screen</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap reveal">
+      <h2><span class="lang-ja">さあ、どこまで積める？</span><span class="lang-en">How high can you go?</span></h2>
+      <div class="stack" aria-hidden="true">
+        <img src="assets/pix/03.png" alt="" /><img src="assets/pix/02.png" alt="" /><img src="assets/pix/01.png" alt="" />
+      </div>
+      <div class="cta-row">
+        <a class="appstore" data-store href="https://apps.apple.com/jp/app/shiba-tower/id6800798024" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.6c-.02-2.27 1.86-3.36 1.94-3.41-1.06-1.55-2.7-1.76-3.28-1.78-1.4-.14-2.73.82-3.44.82-.71 0-1.8-.8-2.96-.78-1.52.02-2.93.89-3.71 2.25-1.58 2.75-.4 6.82 1.14 9.05.75 1.09 1.65 2.32 2.82 2.27 1.13-.05 1.56-.73 2.93-.73 1.37 0 1.75.73 2.95.71 1.22-.02 1.99-1.11 2.74-2.2.86-1.27 1.22-2.49 1.24-2.56-.03-.01-2.37-.91-2.39-3.61zM14.1 5.92c.62-.76 1.05-1.81.93-2.86-.9.04-2 .6-2.64 1.36-.58.67-1.09 1.74-.95 2.77 1 .08 2.03-.51 2.66-1.27z"/></svg>
+          <span><small class="lang-ja">App Store から</small><small class="lang-en">Download on the</small><strong class="lang-ja">ダウンロード</strong><strong class="lang-en">App Store</strong></span>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
 
 <footer>
-  <div class="wrap foot">
-    <div class="brand"><img src="assets/icon.png" alt="" style="width:26px;height:26px;border-radius:8px" /> SHIBA TOWER</div>
-    <div class="spacer"></div>
+  <nav>
     <a href="privacy.html"><span class="lang-ja">プライバシーポリシー</span><span class="lang-en">Privacy Policy</span></a>
-    <a href="https://profu.link/u/hideto777" target="_blank" rel="noopener"><span class="lang-ja">開発者</span><span class="lang-en">Developer</span></a>
-    <a href="mailto:mytaiwanboys@gmail.com"><span class="lang-ja">お問い合わせ</span><span class="lang-en">Contact</span></a>
-  </div>
-  <div class="wrap" style="margin-top:14px;opacity:.7">© SHIBA TOWER. All rights reserved.</div>
+    <a href="https://hideto0926.github.io" rel="noopener"><span class="lang-ja">開発者のサイト</span><span class="lang-en">Developer</span></a>
+    <a href="mailto:hideto0926@gmail.com"><span class="lang-ja">お問い合わせ</span><span class="lang-en">Contact</span></a>
+  </nav>
+  <small>© 2026 hideto</small>
 </footer>
 
-<!-- language toggle -->
 <script>
+  // ---------- 言語 ----------
+  var STORE = { ja: "https://apps.apple.com/jp/app/shiba-tower/id6800798024", en: "https://apps.apple.com/app/id6800798024" };
   function setLang(l){
-    document.body.classList.toggle('en', l==='en');
+    document.body.classList.toggle('en', l === 'en');
     document.documentElement.lang = l;
-    document.getElementById('btn-en').classList.toggle('active', l==='en');
-    document.getElementById('btn-ja').classList.toggle('active', l==='ja');
-    try{ localStorage.setItem('st_lang', l); }catch(e){}
+    document.getElementById('btn-en').classList.toggle('active', l === 'en');
+    document.getElementById('btn-ja').classList.toggle('active', l === 'ja');
+    document.querySelectorAll('[data-store]').forEach(function(a){ a.href = STORE[l]; });
+    document.querySelectorAll('.cinema video').forEach(function(v){ v.pause(); });
+    if (window.__cinemaVisible) playCinema();
+    try { localStorage.setItem('st_lang', l); } catch (e) {}
   }
   (function(){
-    var saved=null; try{ saved=localStorage.getItem('st_lang'); }catch(e){}
-    var l = saved || ((navigator.language||'ja').toLowerCase().startsWith('ja') ? 'ja' : 'en');
-    setLang(l);
+    var saved = null; try { saved = localStorage.getItem('st_lang'); } catch (e) {}
+    setLang(saved || ((navigator.language || 'ja').toLowerCase().indexOf('ja') === 0 ? 'ja' : 'en'));
   })();
-  // floating paw decorations
+
+  // ---------- ナビの背景 ----------
+  var nav = document.getElementById('nav');
+  addEventListener('scroll', function(){ nav.classList.toggle('scrolled', scrollY > 40); }, { passive: true });
+
+  // ---------- マーキー（2周分並べて -50% で継ぎ目なし） ----------
   (function(){
-    var host=document.getElementById('paws'); if(!host) return;
-    var n = window.innerWidth < 700 ? 6 : 11;
-    for(var i=0;i<n;i++){
-      var s=document.createElement('span'); s.className='paw'; s.textContent='🐾';
-      s.style.left=(Math.random()*100)+'%'; s.style.top=(Math.random()*100)+'%';
-      s.style.fontSize=(18+Math.random()*26)+'px';
-      s.style.animationDelay=(-Math.random()*9)+'s';
-      s.style.animationDuration=(7+Math.random()*6)+'s';
-      host.appendChild(s);
+    var t = document.getElementById('marquee'), html = '';
+    for (var k = 0; k < 2; k++) for (var i = 0; i < 16; i++) html += '<img src="assets/pix/' + String(i).padStart(2, '0') + '.png" alt="" loading="lazy">';
+    t.innerHTML = html;
+  })();
+
+  // ---------- スクリーンショットのレール（3D で傾く） ----------
+  (function(){
+    var rail = document.getElementById('rail'), html = '';
+    var alt = {
+      ja: ['起動画面', 'プレイ画面', '高く積んだところ', '結果画面', 'TOP 画面', '操作のしかた'],
+      en: ['Launch', 'Gameplay', 'Stacking high', 'Results', 'Top screen', 'How to play']
+    };
+    for (var i = 1; i <= 6; i++) {
+      var n = String(i).padStart(2, '0');
+      html += '<div class="shot"><img class="lang-ja" src="assets/shots/iphone_ja_' + n + '.jpg" alt="' + alt.ja[i - 1] + '" loading="lazy">' +
+              '<img class="lang-en" src="assets/shots/iphone_en_' + n + '.jpg" alt="' + alt.en[i - 1] + '" loading="lazy"></div>';
     }
+    rail.innerHTML = html;
+    var shots = rail.querySelectorAll('.shot');
+    function tilt(){
+      var mid = innerWidth / 2;
+      shots.forEach(function(s){
+        var r = s.getBoundingClientRect(), d = (r.left + r.width / 2 - mid) / mid;
+        d = Math.max(-1.2, Math.min(1.2, d));
+        s.style.transform = 'rotateY(' + (-d * 16) + 'deg) translateZ(' + (-Math.abs(d) * 60) + 'px) translateY(' + (Math.abs(d) * 18) + 'px)';
+      });
+    }
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      rail.addEventListener('scroll', function(){ requestAnimationFrame(tilt); }, { passive: true });
+      addEventListener('resize', tilt); tilt();
+    }
+    document.querySelectorAll('.rail-ctl button').forEach(function(b){
+      b.addEventListener('click', function(){ rail.scrollBy({ left: +b.dataset.dir * (shots[0].offsetWidth + 26), behavior: 'smooth' }); });
+    });
+  })();
+
+  // ---------- 出てきたらふわっと / 動画は見えている間だけ再生 ----------
+  function playCinema(){
+    var v = document.querySelector(document.body.classList.contains('en') ? '.cinema video.lang-en' : '.cinema video.lang-ja');
+    if (v) { v.preload = 'auto'; var p = v.play(); if (p && p.catch) p.catch(function(){}); }
+  }
+  (function(){
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+    var cio = new IntersectionObserver(function(es){
+      window.__cinemaVisible = es[0].isIntersecting;
+      if (es[0].isIntersecting) playCinema(); else document.querySelectorAll('.cinema video').forEach(function(v){ v.pause(); });
+    }, { threshold: 0.3 });
+    cio.observe(document.querySelector('.cinema'));
   })();
 </script>
 
-<!-- three.js cute wobbly tower -->
+<!-- ---------- Three.js：浮かぶ芝生の島に、しば犬が落ちてきて積み上がる ---------- -->
 <script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-  }
-}
+  { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
 </script>
 <script type="module">
   import * as THREE from "three";
-  import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
-  const canvas = document.getElementById("hero-canvas");
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (canvas) {
-    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const stage = document.getElementById("stage");
+  const canvas = document.getElementById("tower");
+  const countEl = document.getElementById("count");
+  const hud = document.getElementById("hud");
+  const hintJa = document.getElementById("hint-ja"), hintEn = document.getElementById("hint-en");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
-    camera.position.set(0, 0.6, 17);
-    camera.lookAt(0, 0.4, 0);
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+  } catch (e) {
+    stage.classList.add("no-webgl");
+    throw e;
+  }
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-    // soft cute lighting
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xffe0b8, 1.05));
-    const key = new THREE.DirectionalLight(0xfff2d8, 1.15);
-    key.position.set(4, 8, 6);
-    scene.add(key);
-    const fill = new THREE.DirectionalLight(0x9fd6ff, 0.5);
-    fill.position.set(-6, 2, 4);
-    scene.add(fill);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
 
-    // palette (brand + cute pastels)
-    const palette = [0xFFB352, 0xFFE3B0, 0x7FC8F5, 0x8FD98A, 0xC88A5A, 0xFF9DB4, 0xFFF3E0];
-    const geo = new RoundedBoxGeometry(2.2, 0.86, 1.4, 5, 0.24);
+  // 光：空からの柔らかい光と、右上の太陽
+  scene.add(new THREE.HemisphereLight(0xcfeaff, 0xffe2b0, 1.25));
+  const sun = new THREE.DirectionalLight(0xfff0d0, 2.2);
+  sun.position.set(6, 14, 8);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 20, bottom: -3, near: 1, far: 40 });
+  sun.shadow.bias = -0.0008;
+  scene.add(sun, sun.target);
 
-    const tower = new THREE.Group();
-    const blocks = [];
-    const count = 7;
-    for (let i = 0; i < count; i++) {
-      const mat = new THREE.MeshStandardMaterial({
-        color: palette[i % palette.length],
-        roughness: 0.55, metalness: 0.05,
+  // ---- 浮かぶ島 ----
+  const island = new THREE.Group();
+  scene.add(island);
+  const dirt = new THREE.MeshStandardMaterial({ color: 0xc98a4b, roughness: 0.95, flatShading: true });
+  const grassTop = new THREE.MeshStandardMaterial({ color: 0x9ed055, roughness: 0.85 });
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(3.3, 3.1, 0.55, 64), [new THREE.MeshStandardMaterial({ color: 0x85c13e, roughness: .9 }), grassTop, dirt]);
+  top.position.y = -0.275;
+  top.receiveShadow = true;
+  island.add(top);
+  const rock = new THREE.Mesh(new THREE.ConeGeometry(3.1, 3.4, 9, 3), dirt);
+  rock.rotation.x = Math.PI;
+  rock.position.y = -2.25;
+  // 岩肌を少しでこぼこに
+  const rp = rock.geometry.attributes.position;
+  for (let i = 0; i < rp.count; i++) {
+    const y = rp.getY(i);
+    if (y < 1.6) { rp.setX(i, rp.getX(i) * (0.85 + Math.random() * 0.3)); rp.setZ(i, rp.getZ(i) * (0.85 + Math.random() * 0.3)); }
+  }
+  rock.geometry.computeVertexNormals();
+  island.add(rock);
+  // 草むらと花
+  const tuftMat = new THREE.MeshStandardMaterial({ color: 0x85c13e, roughness: 0.9, flatShading: true });
+  const petal = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
+  const heart = new THREE.MeshStandardMaterial({ color: 0xffd25e, roughness: 0.5 });
+  for (let i = 0; i < 26; i++) {
+    const a = Math.random() * Math.PI * 2, r = 1.7 + Math.random() * 1.45;
+    const x = Math.cos(a) * r, z = Math.sin(a) * r;
+    if (i % 3 === 0) {
+      const f = new THREE.Group();
+      const p = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), petal); p.scale.y = 0.4;
+      const c = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), heart); c.position.y = 0.035;
+      f.add(p, c); f.position.set(x, 0.03, z); island.add(f);
+    } else {
+      const t = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.32, 5), tuftMat);
+      t.position.set(x, 0.14, z); t.rotation.z = (Math.random() - 0.5) * 0.5; t.castShadow = true; island.add(t);
+    }
+  }
+
+  // ---- 雲 ----
+  const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, emissive: 0xffffff, emissiveIntensity: 0.25 });
+  const clouds = [];
+  function makeCloud(s) {
+    const g = new THREE.Group();
+    [[0, 0, 0, 1], [0.9, -0.15, 0.1, 0.75], [-0.9, -0.2, 0, 0.7], [0.35, 0.45, -0.1, 0.7]].forEach(([x, y, z, r]) => {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), cloudMat); m.position.set(x, y, z); g.add(m);
+    });
+    g.scale.setScalar(s);
+    return g;
+  }
+  [[-9, 9, -12, 1.4, 0.35], [10, 13, -16, 1.8, 0.25], [-12, 3, -20, 2.2, 0.18], [8, 4, -9, 0.9, 0.45]].forEach(([x, y, z, s, v]) => {
+    const c = makeCloud(s); c.position.set(x, y, z); c.userData.v = v; scene.add(c); clouds.push(c);
+  });
+
+  // ---- きらきら（上へ漂う光の粒） ----
+  const dotTex = (() => {
+    const c = document.createElement("canvas"); c.width = c.height = 64;
+    const g = c.getContext("2d"), grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grd.addColorStop(0, "rgba(255,255,255,1)"); grd.addColorStop(0.35, "rgba(255,236,170,.85)"); grd.addColorStop(1, "rgba(255,236,170,0)");
+    g.fillStyle = grd; g.fillRect(0, 0, 64, 64);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const MOTES = 70;
+  const moteGeo = new THREE.BufferGeometry();
+  const mp = new Float32Array(MOTES * 3);
+  for (let i = 0; i < MOTES; i++) { mp[i * 3] = (Math.random() - .5) * 16; mp[i * 3 + 1] = Math.random() * 22 - 2; mp[i * 3 + 2] = (Math.random() - .5) * 8; }
+  moteGeo.setAttribute("position", new THREE.BufferAttribute(mp, 3));
+  const motes = new THREE.Points(moteGeo, new THREE.PointsMaterial({ size: 0.22, map: dotTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  scene.add(motes);
+
+  // 着地のぱふっ（小さな粒が広がる）
+  const puffs = [];
+  function puff(y) {
+    const n = 14, geo = new THREE.BufferGeometry(), pos = new Float32Array(n * 3), vel = [];
+    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; vel.push([Math.cos(a) * 2.6, 0.6 + Math.random(), Math.sin(a) * 1.2]); pos[i * 3 + 1] = y; }
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.42, map: dotTex, transparent: true, depthWrite: false, opacity: 1 }));
+    pts.userData = { vel, t: 0 };
+    tower.add(pts); puffs.push(pts);
+  }
+
+  // ---- しば犬の駒 ----
+  const tower = new THREE.Group();
+  scene.add(tower);
+  const loader = new THREE.TextureLoader();
+  const PIX = 16;
+  const textures = [];
+  const ready = Promise.all(Array.from({ length: PIX }, (_, i) => new Promise(res => {
+    loader.load(`assets/pix/${String(i).padStart(2, "0")}.png`, t => {
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      textures[i] = t; res();
+    }, undefined, () => res());
+  })));
+
+  const pieces = [];     // 積まれた（落下中を含む）駒
+  const flying = [];     // 崩れて飛んでいる駒
+  let stackTop = 0;      // いちばん上の駒の上端
+  let nextTex = 0;
+  let toppling = false;
+  let limit = 9 + Math.floor(Math.random() * 4);
+  const G = 30;
+
+  function makePiece(level) {
+    const tex = textures[nextTex++ % PIX];
+    if (!tex) return null;
+    const aspect = tex.image.width / tex.image.height;
+    const h = Math.max(1.35, 2.15 - level * 0.07) * (aspect > 1.25 ? 0.85 : 1);
+    const w = h * aspect;
+    const geo = new THREE.PlaneGeometry(w, h);
+    geo.translate(0, h / 2, 0);   // 足元を原点に
+    const mat = new THREE.MeshStandardMaterial({ map: tex, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.75 });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.castShadow = true;
+    mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.45 });
+    return { mesh, w, h };
+  }
+
+  function drop() {
+    if (toppling || !textures.length) return;
+    const level = pieces.length;
+    const p = makePiece(level);
+    if (!p) return;
+    const overlap = level === 0 ? 0 : p.h * 0.26;
+    Object.assign(p, {
+      level,
+      land: stackTop - overlap,
+      y: stackTop + 9,
+      vy: 0,
+      landed: false,
+      t: 0,
+      dx: level === 0 ? 0 : (Math.random() - 0.5) * 0.5,
+      tilt: (Math.random() - 0.5) * 0.22,
+      yaw: (Math.random() - 0.5) * 0.5,
+      phase: Math.random() * 6,
+    });
+    stackTop = p.land + p.h;
+    p.mesh.position.set(p.dx, p.y, (Math.random() - 0.5) * 0.25);
+    p.mesh.rotation.set(0, p.yaw, p.tilt + (Math.random() - 0.5) * 1.4);
+    tower.add(p.mesh);
+    pieces.push(p);
+  }
+
+  function topple() {
+    toppling = true;
+    hud.classList.add("crash");
+    hintJa.textContent = "ガラガラ…！"; hintEn.textContent = "Timber!";
+    const dir = Math.random() < 0.5 ? -1 : 1;
+    pieces.forEach(p => {
+      const k = p.level / Math.max(pieces.length, 1);
+      flying.push({
+        mesh: p.mesh,
+        v: new THREE.Vector3(dir * (2 + k * 7 + Math.random() * 2), 3 + Math.random() * 5, (Math.random() - 0.5) * 6),
+        w: new THREE.Vector3((Math.random() - .5) * 4, (Math.random() - .5) * 4, -dir * (2 + Math.random() * 5)),
+        t: 0,
       });
-      const m = new THREE.Mesh(geo, mat);
-      m.position.y = i * 0.98 - (count * 0.98) / 2 + 0.5;
-      m.position.x = Math.sin(i * 1.3) * 0.28;
-      m.rotation.z = (i % 2 ? 1 : -1) * (0.05 + Math.random() * 0.06);
-      m.rotation.y = (Math.random() - 0.5) * 0.3;
-      m.userData.baseX = m.position.x;
-      m.userData.baseRotZ = m.rotation.z;
-      m.userData.phase = i * 0.6;
-      tower.add(m);
-      blocks.push(m);
-    }
-    tower.position.set(0, -0.6, 0);
-    scene.add(tower);
+    });
+    pieces.length = 0;
+    setTimeout(() => {
+      flying.forEach(f => { tower.remove(f.mesh); f.mesh.geometry.dispose(); f.mesh.material.dispose(); });
+      flying.length = 0;
+      stackTop = 0; toppling = false; limit = 9 + Math.floor(Math.random() * 4);
+      hud.classList.remove("crash");
+      hintJa.textContent = "タップで落とす"; hintEn.textContent = "Tap to drop";
+      countEl.textContent = "0";
+      drop();
+    }, 2600);
+  }
 
-    // floating little spheres (treats)
-    const treats = [];
-    const sgeo = new THREE.SphereGeometry(0.22, 20, 20);
-    for (let i = 0; i < 7; i++) {
-      const mat = new THREE.MeshStandardMaterial({ color: palette[(i + 2) % palette.length], roughness: 0.4 });
-      const s = new THREE.Mesh(sgeo, mat);
-      s.position.set((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 8, -2 - Math.random() * 4);
-      s.userData.phase = Math.random() * 6.28;
-      s.userData.speed = 0.4 + Math.random() * 0.5;
-      scene.add(s);
-      treats.push(s);
+  // ---- 入力：タップで落とす、ポインタで少し視点が動く ----
+  let lastTap = 0, idle = 0;
+  stage.addEventListener("click", () => {
+    const now = performance.now();
+    if (now - lastTap < 260) return;
+    lastTap = now; idle = 0;
+    if (pieces.length >= limit) topple(); else drop();
+  });
+  const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  addEventListener("pointermove", e => { pointer.tx = e.clientX / innerWidth - 0.5; pointer.ty = e.clientY / innerHeight - 0.5; }, { passive: true });
+
+  // ---- サイズ ----
+  function resize() {
+    const r = stage.getBoundingClientRect();
+    renderer.setSize(r.width, r.height, false);
+    camera.aspect = r.width / r.height;
+    camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(stage);
+  resize();
+
+  // ---- ループ ----
+  let running = true, last = performance.now(), time = 0, camY = 4, camZ = 18;
+  let looping = false, started = false;
+  // ループは1本だけ。止まっていれば動かし直す
+  function kick() {
+    if (!started || looping || !running || document.hidden) return;
+    looping = true; last = performance.now(); requestAnimationFrame(loop);
+  }
+  new IntersectionObserver(es => { running = es[0].isIntersecting; kick(); }).observe(stage);
+  document.addEventListener("visibilitychange", kick);
+
+  function loop(now) {
+    if (!running || document.hidden) { looping = false; return; }
+    const dt = Math.min((now - last) / 1000, 1 / 30);
+    last = now; time += dt;
+    step(dt);
+    renderer.render(scene, camera);
+    requestAnimationFrame(loop);
+  }
+
+  function step(dt) {
+    // 放っておいても自動で積み上がる
+    idle += dt;
+    if (!reduced && !toppling && idle > 1.5) {
+      idle = 0;
+      const falling = pieces.some(p => !p.landed);
+      if (!falling) { if (pieces.length >= limit) topple(); else drop(); }
     }
 
-    let mx = 0, my = 0;
-    window.addEventListener("pointermove", (e) => {
-      mx = (e.clientX / window.innerWidth - 0.5);
-      my = (e.clientY / window.innerHeight - 0.5);
+    // 上の段ほど大きく揺れる。高くなるほど揺れも強く
+    const sway = reduced ? 0 : 0.006 + pieces.length * 0.0018;
+    let landedCount = 0;
+    pieces.forEach(p => {
+      const m = p.mesh;
+      if (!p.landed) {
+        p.vy -= G * dt; p.y += p.vy * dt;
+        m.rotation.z += (p.tilt - m.rotation.z) * Math.min(1, dt * 7);
+        if (p.y <= p.land) {
+          p.y = p.land; p.landed = true; p.t = 0;
+          puff(p.land);
+        }
+        m.position.y = p.y;
+      } else {
+        landedCount++;
+        p.t += dt;
+        // 着地で潰れて弾んで戻る
+        const a = Math.exp(-p.t * 7) * Math.cos(p.t * 22);
+        m.scale.set(1 + 0.16 * a, 1 - 0.2 * a, 1);
+        const lv = p.level;
+        const s = Math.sin(time * 1.7 + lv * 0.35) * sway;
+        m.position.x = p.dx + s * lv * lv * 0.35;
+        m.position.y = p.land;
+        m.rotation.z = p.tilt + s * lv * 1.2;
+      }
+    });
+    countEl.textContent = landedCount;
+
+    // 崩れた駒は放物線で飛んでいく
+    flying.forEach(f => {
+      f.t += dt; f.v.y -= G * 0.7 * dt;
+      f.mesh.position.addScaledVector(f.v, dt);
+      f.mesh.rotation.x += f.w.x * dt; f.mesh.rotation.y += f.w.y * dt; f.mesh.rotation.z += f.w.z * dt;
     });
 
-    function resize() {
-      const hero = canvas.parentElement;
-      const w = hero.clientWidth, h = hero.clientHeight;
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
+    // ぱふっ
+    for (let i = puffs.length - 1; i >= 0; i--) {
+      const p = puffs[i], pos = p.geometry.attributes.position;
+      p.userData.t += dt;
+      p.userData.vel.forEach((v, j) => { pos.setXYZ(j, pos.getX(j) + v[0] * dt, pos.getY(j) + v[1] * dt, pos.getZ(j) + v[2] * dt); v[0] *= 0.93; v[2] *= 0.93; });
+      pos.needsUpdate = true;
+      p.material.opacity = Math.max(0, 1 - p.userData.t * 1.8);
+      if (p.userData.t > 0.6) { tower.remove(p); p.geometry.dispose(); p.material.dispose(); puffs.splice(i, 1); }
     }
-    resize();
-    window.addEventListener("resize", resize);
 
-    const clock = new THREE.Clock();
-    function tick() {
-      const t = clock.getElapsedTime();
-      // gentle whole-tower sway + slow spin
-      tower.rotation.y = (reduce ? 0.4 : Math.sin(t * 0.35) * 0.5 + t * 0.06);
-      tower.rotation.z = reduce ? 0 : Math.sin(t * 0.5) * 0.03;
-      blocks.forEach((m, i) => {
-        m.position.x = m.userData.baseX + (reduce ? 0 : Math.sin(t * 0.8 + m.userData.phase) * 0.08);
-        m.rotation.z = m.userData.baseRotZ + (reduce ? 0 : Math.sin(t * 0.6 + m.userData.phase) * 0.03);
-      });
-      treats.forEach((s) => {
-        s.position.y += Math.sin(t * s.userData.speed + s.userData.phase) * 0.004;
-        s.rotation.x = t * 0.5;
-      });
-      // subtle camera parallax
-      camera.position.x += ((mx * 2.2) - camera.position.x) * 0.05;
-      camera.position.y += ((1.2 - my * 1.4) - camera.position.y) * 0.05;
-      camera.lookAt(0, 1.0, 0);
-      renderer.render(scene, camera);
-      requestAnimationFrame(tick);
-    }
-    tick();
+    // 島はふわふわ浮かび、タワーごとゆっくり首を振る
+    const bob = Math.sin(time * 0.9) * 0.12;
+    island.position.y = bob; tower.position.y = bob;
+    const yaw = Math.sin(time * 0.35) * 0.35;
+    island.rotation.y = yaw; tower.rotation.y = yaw;
+
+    clouds.forEach(c => { c.position.x += c.userData.v * dt; if (c.position.x > 16) c.position.x = -16; });
+    const arr = motes.geometry.attributes.position.array;
+    for (let i = 0; i < MOTES; i++) { arr[i * 3 + 1] += dt * 0.5; arr[i * 3] += Math.sin(time + i) * dt * 0.1; if (arr[i * 3 + 1] > 22) arr[i * 3 + 1] = -2; }
+    motes.geometry.attributes.position.needsUpdate = true;
+
+    // カメラはタワーの高さを追う。ポインタで少しだけ回り込む
+    pointer.x += (pointer.tx - pointer.x) * Math.min(1, dt * 3);
+    pointer.y += (pointer.ty - pointer.y) * Math.min(1, dt * 3);
+    const h = toppling ? 0 : stackTop;
+    const narrow = camera.aspect < 0.8;
+    camY += ((2.2 + h * 0.5) - camY) * Math.min(1, dt * 1.6);
+    camZ += (((narrow ? 22 : 17) + h * 1.15) - camZ) * Math.min(1, dt * 1.6);
+    camera.position.set(pointer.x * 5, camY + 2.2 - pointer.y * 2.5, camZ);
+    camera.lookAt(0, camY - 1.3, 0);
+    sun.target.position.set(0, camY, 0);
   }
+
+  await ready;
+  if (reduced) {
+    // 動きを減らす設定なら、6段のタワーを置いた1枚絵にする
+    for (let i = 0; i < 6; i++) { drop(); const p = pieces[pieces.length - 1]; p.y = p.land; p.landed = true; p.t = 10; }
+    camY = 2.2 + stackTop * 0.5; camZ = 17 + stackTop * 1.15;
+  } else {
+    drop();
+  }
+  started = true;
+  kick();
 </script>
 </body>
 </html>
